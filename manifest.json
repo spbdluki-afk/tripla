@@ -1,23 +1,28 @@
 {
-    "name": "tripla",
-    "short_name": "tripla",
-    "start_url": ".",
+    "name": "Tripla",
+    "short_name": "Tripla",
+    "description": "Bodovanje pikada kamerom mobitela. Besplatno.",
+    "lang": "hr",
+    "start_url": "./",
+    "scope": "./",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "orientation": "portrait",
+    "background_color": "#1B1714",
+    "theme_color": "#1B1714",
+    "categories": ["sports", "games"],
     "prefer_related_applications": false,
     "icons": [
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-maskable-192.png",

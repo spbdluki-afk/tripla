@@ -1,21 +1,320 @@
 <!DOCTYPE html>
-<html>
+<html lang="hr">
 <head>
+  <!-- Filled in by `flutter build web --base-href /tripla/`. -->
   <base href="/tripla/">
+
   <meta charset="UTF-8">
-  <meta http-equiv="Cache-Control" content="no-cache">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Tripla: besplatno pikado bodovanje kamerom mobitela">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tripla</title>
+  <meta name="description" content="Tripla: besplatno bodovanje pikada kamerom mobitela.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1B1714">
+
+  <!-- On the home screen of a phone. -->
+  <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Tripla">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png"/>
-  <title>Tripla</title>
-  <link rel="manifest" href="manifest.json">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <style>
+    /* Colours are the ones in lib/ui/tokens.dart (test/web_shell_test.dart
+       checks that). The font is the app's own file, so it is fetched once. */
+    @font-face {
+      font-family: "Tripla Title";
+      src: url("assets/assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-display: swap;
+    }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #1B1714;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #F2EAD3;
+      background:
+        radial-gradient(120% 60% at 50% 0, rgba(233, 184, 114, .2), rgba(233, 184, 114, 0)),
+        #1B1714;
+      font: 17px/1.35 -apple-system, system-ui, sans-serif;
+      transition: opacity .2s ease-out;
+    }
+    #loading.gone { opacity: 0; pointer-events: none; }
+    #loading svg { width: 144px; height: 144px; }
+    #loading h1 {
+      margin: 16px 0 24px;
+      font: 600 28px/1.1 "Tripla Title", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+    }
+    #loading .bar {
+      width: 144px;
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #3A2718;
+    }
+    #loading .bar::before {
+      content: "";
+      display: block;
+      width: 40%;
+      height: 100%;
+      border-radius: 2px;
+      background: #E9B872;
+      animation: slide 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes slide { from { transform: translateX(0); } to { transform: translateX(150%); } }
+    #loading p {
+      margin: 16px 0 0;
+      min-height: 72px;
+      max-width: 320px;
+      color: #A79E8E;
+    }
+    #loading.failed p { color: #F2EAD3; }
+    #loading.failed .bar { visibility: hidden; }
+    #loading button {
+      min-height: 48px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 14px;
+      color: #14110E;
+      background: #F2EAD3;
+      font: inherit;
+      font-weight: 600;
+    }
+    #loading [hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #loading { transition: none; }
+      #loading .bar::before { animation: none; width: 100%; }
+    }
+    @media (max-height: 400px) {
+      #loading svg { display: none; }
+      #loading p { min-height: 0; margin-bottom: 16px; }
+    }
+  </style>
 </head>
 <body>
-  <script src="flutter_bootstrap.816cc12544.js" async></script>
+  <div id="loading">
+    <svg viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="100" fill="#191917"/>
+      <g fill="none">
+        <circle r="40" stroke="#B8AC8E" stroke-width="80" stroke-dasharray="12.566" transform="rotate(-9)"/>
+        <circle r="79" stroke="#2E8A5C" stroke-width="7" stroke-dasharray="24.819" transform="rotate(-9)"/>
+        <circle r="79" stroke="#B8433C" stroke-width="7" stroke-dasharray="24.819" transform="rotate(9)"/>
+        <circle r="50" stroke="#2E8A5C" stroke-width="6" stroke-dasharray="15.708" transform="rotate(-9)"/>
+        <circle r="50" stroke="#B8433C" stroke-width="6" stroke-dasharray="15.708" transform="rotate(9)"/>
+      </g>
+      <circle r="8" fill="#2E8A5C"/>
+      <circle r="3.5" fill="#B8433C"/>
+    </svg>
+    <h1>Tripla</h1>
+    <div class="bar"></div>
+    <p role="status"></p>
+    <button type="button" hidden></button>
+    <noscript>
+      Tripla radi samo kad je u pregledniku uključen JavaScript. Uključi ga i ponovno otvori stranicu.<br>
+      Tripla needs JavaScript. Turn it on in your browser and open the page again.
+    </noscript>
+  </div>
+
+  <script id="shell">
+    (function () {
+      'use strict';
+      var loading = document.getElementById('loading');
+      var note = loading.querySelector('p');
+      var retry = loading.querySelector('button');
+      var started = false, failed = false, touched = false;
+
+      /* The same choice of language as in the app: Croatian or English. */
+      var lang = 'en';
+      var wanted = navigator.languages || [navigator.language || ''];
+      for (var i = 0; i < wanted.length; i++) {
+        var code = String(wanted[i]).toLowerCase().split(/[-_]/)[0];
+        /* Neighbouring languages get Croatian, as in lib/main.dart. */
+        if (/^(hr|bs|sr|sh|cnr)$/.test(code)) { lang = 'hr'; break; }
+        if (code === 'en') { lang = 'en'; break; }
+      }
+      document.documentElement.lang = lang;
+      var text = lang === 'hr' ? {
+        slow: 'Prvo otvaranje traje malo dulje.',
+        stuck: 'Internet je spor. Pričekaj još malo ili pokušaj ponovno.',
+        offline: 'Nema interneta. Spoji se pa pokušaj ponovno.',
+        failed: 'Tripla se nije otvorila. Provjeri internet i pokušaj ponovno.',
+        retry: 'Pokušaj ponovno'
+      } : {
+        slow: 'The first time takes a little longer.',
+        stuck: 'The connection is slow. Wait a little longer or try again.',
+        offline: 'You are offline. Connect to the internet and try again.',
+        failed: 'Tripla didn\'t open. Check your internet and try again.',
+        retry: 'Try again'
+      };
+      retry.textContent = text.retry;
+
+      /* ---- Loading, until Flutter has drawn its first picture ---- */
+      function say(message, withButton) {
+        if (started) return;
+        note.textContent = message;
+        retry.hidden = !withButton;
+      }
+      function fail() {
+        if (started || failed) return;
+        failed = true;
+        loading.classList.add('failed');
+        say(navigator.onLine === false ? text.offline : text.failed, true);
+      }
+      var slow = setTimeout(function () { if (!failed) say(text.slow); }, 6000);
+      var stuck = setTimeout(function () { if (!failed) say(text.stuck, true); }, 45000);
+
+      window.addEventListener('flutter-first-frame', function () {
+        started = true;
+        clearTimeout(slow);
+        clearTimeout(stuck);
+        loading.classList.add('gone');
+        setTimeout(function () { loading.remove(); }, 250);
+      }, { once: true });
+
+      window.addEventListener('error', function (e) {
+        if (started) return;
+        var script = e.target && e.target.tagName === 'SCRIPT';
+        if (!script && e.target && e.target !== window) return;
+        /* A page kept from before an update may ask for files that are gone:
+           then the new page is the cure. */
+        if (script) update().then(function (going) { if (!going) fail(); });
+        else setTimeout(fail, 3000);
+      }, true);
+      window.addEventListener('unhandledrejection', function () {
+        if (!started) setTimeout(fail, 3000);
+      });
+      retry.addEventListener('click', function () {
+        retry.disabled = true;
+        setTimeout(again, 5000);
+        fresh().then(again, again);
+      });
+      window.addEventListener('online', function () {
+        if (failed && !started) again();
+      });
+      function again() { leaving = true; location.reload(); }
+
+      /* ---- A newer version ----
+         Every published version has its own bootstrap file name. The page is
+         asked for past the browser's memory, and if it names another file the
+         page is loaded again, but only while there is nothing to lose: nobody
+         has touched the app since it was opened, or the app itself says so
+         with window.triplaIdle = true. Each version is tried at most once in
+         ten minutes, so it can never go round in circles. */
+      var NAME = /src="(flutter_bootstrap[\w.-]*\.js)"/;
+      var KEY = 'tripla-versions', AGAIN = 600000, PAUSE = 60000;
+      var last = 0, leaving = false;
+
+      function mine() {
+        var own = document.querySelector('script[src^="flutter_bootstrap"]');
+        return own && own.getAttribute('src');
+      }
+
+      function fresh() {
+        return fetch(location.href.split('#')[0], { cache: 'reload' })
+          .then(function (r) { return r.ok ? r.text() : ''; });
+      }
+      function camera() { return document.querySelector('video'); }
+      function idle() {
+        return !camera() && (!touched || window.triplaIdle === true);
+      }
+
+      /* When each version was last opened or tried, in this tab. */
+      function versions() { return JSON.parse(sessionStorage.getItem(KEY) || '{}'); }
+      function remember(version) {
+        var seen = versions();
+        seen[version] = Date.now();
+        sessionStorage.setItem(KEY, JSON.stringify(seen));
+      }
+      /* Completes with true when the page is about to be loaded again. If
+         the browser refuses to remember, this throws and nothing happens. */
+      function update() {
+        var own = mine();
+        if (leaving) return Promise.resolve(true);
+        if (!own || !window.fetch) return Promise.resolve(false);
+        last = Date.now();
+        return fresh().then(function (page) {
+          if (leaving) return true;
+          var m = NAME.exec(page), other = m && m[1];
+          if (!other || other === own || !idle()) return false;
+          if (Date.now() - (versions()[other] || 0) < AGAIN) return false;
+          remember(other);
+          again();
+          return true;
+        }).catch(function () { return false; });
+      }
+      function back() {
+        if (document.visibilityState === 'visible' && idle() &&
+            Date.now() - last > PAUSE) update();
+      }
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (type) {
+        window.addEventListener(type, function () {
+          if (started) touched = true;
+        }, { capture: true, passive: true });
+      });
+      document.addEventListener('visibilitychange', back);
+      window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
+      document.addEventListener('DOMContentLoaded', function () {
+        try { remember(mine()); } catch (e) { return; }
+        update();
+      });
+
+      /* ---- The screen stays on ----
+         A phone on a stand is not touched for minutes, and when its screen
+         goes dark the camera stops. Awake while the camera is on, and for
+         ten minutes after the last touch. */
+      var AWAKE = 600000;
+      var lock = null, asking = false, lastTouch = 0;
+      function stayAwake() {
+        if (!navigator.wakeLock || document.visibilityState !== 'visible') return;
+        if (!camera() && Date.now() - lastTouch > AWAKE) {
+          if (lock) lock.release();
+          return;
+        }
+        if (lock || asking) return;
+        asking = true;
+        navigator.wakeLock.request('screen').then(function (l) {
+          asking = false;
+          lock = l;
+          l.addEventListener('release', function () { lock = null; });
+        }).catch(function () { asking = false; });
+      }
+      ['touchend', 'pointerup', 'keydown'].forEach(function (type) {
+        window.addEventListener(type, function () {
+          lastTouch = Date.now();
+          stayAwake();
+        }, { capture: true, passive: true });
+      });
+      document.addEventListener('visibilitychange', stayAwake);
+      setInterval(stayAwake, 30000);
+    })();
+  </script>
+  <script src="flutter_bootstrap.97b27fccad.js" async></script>
 </body>
 </html>
