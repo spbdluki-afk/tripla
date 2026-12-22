@@ -23,7 +23,23 @@
 
   <style>
     /* Colours are the ones in lib/ui/tokens.dart (test/web_shell_test.dart
-       checks that). The font is the app's own file, so it is fetched once. */
+       checks that). With another look chosen in the settings, the app hands
+       its colours over (triplaLook below). */
+    :root {
+      --wall: #1B1714;
+      --text: #F2EAD3;
+      --muted: #A79E8E;
+      --on-text: #14110E;
+      --wood: #3A2718;
+      --light: #E9B872;
+      --board-black: #191917;
+      --board-sisal: #B8AC8E;
+      --board-red: #B8433C;
+      --board-green: #2E8A5C;
+      --pool: rgba(233, 184, 114, .2);
+      --pool-edge: rgba(233, 184, 114, 0);
+    }
+    /* The font is the app's own file, so it is fetched once. */
     @font-face {
       font-family: "Tripla Title";
       src: url("assets/assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
@@ -33,7 +49,7 @@
     html, body {
       margin: 0;
       height: 100%;
-      background: #1B1714;
+      background: var(--wall);
       overscroll-behavior: none;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -59,10 +75,10 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
-      color: #F2EAD3;
+      color: var(--text);
       background:
-        radial-gradient(120% 60% at 50% 0, rgba(233, 184, 114, .2), rgba(233, 184, 114, 0)),
-        #1B1714;
+        radial-gradient(120% 60% at 50% 0, var(--pool), var(--pool-edge)),
+        var(--wall);
       font: 17px/1.35 -apple-system, system-ui, sans-serif;
       transition: opacity .2s ease-out;
     }
@@ -77,7 +93,7 @@
       height: 4px;
       border-radius: 2px;
       overflow: hidden;
-      background: #3A2718;
+      background: var(--wood);
     }
     #loading .bar::before {
       content: "";
@@ -85,7 +101,7 @@
       width: 40%;
       height: 100%;
       border-radius: 2px;
-      background: #E9B872;
+      background: var(--light);
       animation: slide 1.4s ease-in-out infinite alternate;
     }
     @keyframes slide { from { transform: translateX(0); } to { transform: translateX(150%); } }
@@ -93,17 +109,17 @@
       margin: 16px 0 0;
       min-height: 72px;
       max-width: 320px;
-      color: #A79E8E;
+      color: var(--muted);
     }
-    #loading.failed p { color: #F2EAD3; }
+    #loading.failed p { color: var(--text); }
     #loading.failed .bar { visibility: hidden; }
     #loading button {
       min-height: 48px;
       padding: 0 24px;
       border: 0;
       border-radius: 14px;
-      color: #14110E;
-      background: #F2EAD3;
+      color: var(--on-text);
+      background: var(--text);
       font: inherit;
       font-weight: 600;
     }
@@ -117,20 +133,52 @@
       #loading p { min-height: 0; margin-bottom: 16px; }
     }
   </style>
+  <script>
+    /* The look and the language chosen in the app, before anything is drawn.
+       The app calls this whenever they change; the browser keeps them. */
+    (function () {
+      'use strict';
+      var KEY = 'tripla-look';
+      function show(look) {
+        var root = document.documentElement;
+        for (var name in look.colours) {
+          var c = look.colours[name];
+          if (!/^[a-z-]+$/.test(name) || !/^#[0-9A-F]{6}$/i.test(c)) continue;
+          root.style.setProperty('--' + name, c);
+          if (name === 'wall') {
+            document.querySelector('meta[name="theme-color"]').content = c;
+          }
+          if (name === 'light') {
+            var rgb = parseInt(c.slice(1), 16);
+            rgb = [rgb >> 16, rgb >> 8 & 255, rgb & 255].join(', ');
+            root.style.setProperty('--pool', 'rgba(' + rgb + ', .2)');
+            root.style.setProperty('--pool-edge', 'rgba(' + rgb + ', 0)');
+          }
+        }
+        window.triplaLang = /^(hr|en)$/.test(look.lang) ? look.lang : '';
+        if (window.triplaLang) root.lang = window.triplaLang;
+      }
+      window.triplaLook = function (json) {
+        show(JSON.parse(json));
+        try { localStorage.setItem(KEY, json); } catch (e) {}
+      };
+      try { show(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="loading">
     <svg viewBox="-100 -100 200 200" aria-hidden="true">
-      <circle r="100" fill="#191917"/>
+      <circle r="100" style="fill: var(--board-black)"/>
       <g fill="none">
-        <circle r="40" stroke="#B8AC8E" stroke-width="80" stroke-dasharray="12.566" transform="rotate(-9)"/>
-        <circle r="79" stroke="#2E8A5C" stroke-width="7" stroke-dasharray="24.819" transform="rotate(-9)"/>
-        <circle r="79" stroke="#B8433C" stroke-width="7" stroke-dasharray="24.819" transform="rotate(9)"/>
-        <circle r="50" stroke="#2E8A5C" stroke-width="6" stroke-dasharray="15.708" transform="rotate(-9)"/>
-        <circle r="50" stroke="#B8433C" stroke-width="6" stroke-dasharray="15.708" transform="rotate(9)"/>
+        <circle r="40" style="stroke: var(--board-sisal)" stroke-width="80" stroke-dasharray="12.566" transform="rotate(-9)"/>
+        <circle r="79" style="stroke: var(--board-green)" stroke-width="7" stroke-dasharray="24.819" transform="rotate(-9)"/>
+        <circle r="79" style="stroke: var(--board-red)" stroke-width="7" stroke-dasharray="24.819" transform="rotate(9)"/>
+        <circle r="50" style="stroke: var(--board-green)" stroke-width="6" stroke-dasharray="15.708" transform="rotate(-9)"/>
+        <circle r="50" style="stroke: var(--board-red)" stroke-width="6" stroke-dasharray="15.708" transform="rotate(9)"/>
       </g>
-      <circle r="8" fill="#2E8A5C"/>
-      <circle r="3.5" fill="#B8433C"/>
+      <circle r="8" style="fill: var(--board-green)"/>
+      <circle r="3.5" style="fill: var(--board-red)"/>
     </svg>
     <h1>Tripla</h1>
     <div class="bar"></div>
@@ -159,6 +207,7 @@
         if (/^(hr|bs|sr|sh|cnr)$/.test(code)) { lang = 'hr'; break; }
         if (code === 'en') { lang = 'en'; break; }
       }
+      if (window.triplaLang) lang = window.triplaLang; /* chosen in the app */
       document.documentElement.lang = lang;
       var text = lang === 'hr' ? {
         slow: 'Prvo otvaranje traje malo dulje.',
@@ -315,6 +364,6 @@
       setInterval(stayAwake, 30000);
     })();
   </script>
-  <script src="flutter_bootstrap.27f431868e.js" async></script>
+  <script src="flutter_bootstrap.de2e00cbff.js" async></script>
 </body>
 </html>
